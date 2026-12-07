@@ -16,6 +16,12 @@
 
 预览和规则测试均在本机运行，无需 POMI 账号。修改源码后，重新执行 `npm start`。预览仅加载你信任的项目。模板通过 npm 安装 SDK，版本由锁文件固定。[查看 @pomiapp/game-sdk](https://www.npmjs.com/package/@pomiapp/game-sdk)
 
+## 让编码助手实现你的玩法
+
+用编码助手打开这份仓库，告诉它人数、每轮能做什么、谁能看到哪些信息，以及如何获胜。例如：“先读 AGENTS.md，把竞标改成双人点灯。两人轮流点 1 或 2 盏，第五盏决定胜者，20 秒超时点 1 盏，公开观战、无平台积分。实现后跑测试并让我试玩。”
+
+安装依赖后执行 `npm run --silent context` 可取得当前游戏清单、项目指引和本机 SDK 的接口签名。命令可离线运行。[本地 AI 协作指引](./AGENTS.md) · [主站开发文档](https://www.pomiapp.cn/developers/games/)
+
 ## 写自己的游戏
 
 | 文件                       | 用途                                                                                                            |

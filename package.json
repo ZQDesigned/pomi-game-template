@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "context": "node tools/context.mjs",
     "build": "pomi-game build",
     "start": "npm run build && node preview/server.mjs",
     "test": "npm run build && node --test test/game.test.mjs",
