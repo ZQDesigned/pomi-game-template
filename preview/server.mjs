@@ -78,6 +78,12 @@ const server = createServer(async (req, res) => {
   if (req.headers.host !== address) return send(403, "text/plain", "仅限本机");
   if (req.method === "GET") {
     if (req.url === "/") return send(200, "text/html", shell);
+    if (req.url === "/rules")
+      return send(
+        200,
+        "application/json",
+        JSON.stringify(bundle.manifest.rules),
+      );
     if (req.url === "/state")
       return send(200, "application/json", JSON.stringify(snapshot()));
     if (req.url === "/client") {

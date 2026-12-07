@@ -63,6 +63,19 @@
       width: 100%;
       height: 280px;
     }
+    details {
+      margin-top: 12px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #rulebook {
+      max-width: 65ch;
+      overflow-wrap: anywhere;
+    }
+    #rulebook h2 {
+      padding-inline: 0;
+    }
     #status {
       min-height: 24px;
     }
@@ -72,10 +85,27 @@
       <h1>对局预览</h1>
       <button id="reset">重新开局</button>
     </header>
+    <details>
+      <summary>玩法规则</summary>
+      <div id="rulebook"></div>
+    </details>
     <p id="status"></p>
     <section></section>
   </main>
   <script type="module">
+    const book = await (await fetch("/rules")).json();
+    const reader = document.querySelector("#rulebook");
+    function addText(tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      reader.append(element);
+    }
+    addText("h2", book.title);
+    if (book.edition) addText("p", book.edition);
+    for (const chapter of book.sections) {
+      addText("h3", chapter.title);
+      for (const paragraph of chapter.paragraphs) addText("p", paragraph);
+    }
     const frames = [];
     const status = document.querySelector("#status");
     let state = await fetch("/state").then((r) => r.json());
