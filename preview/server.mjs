@@ -1,11 +1,18 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { createTableTest } from "@pomiapp/game-sdk/testing";
 import { loadRules } from "./rules.mjs";
 
 const { bundle, reduce } = await loadRules();
 const shell = await readFile(new URL("./index.html", import.meta.url));
-const players = Number(process.env.PLAYERS ?? bundle.manifest.minPlayers);
+const players = Number(
+  process.env.PLAYERS ??
+    Math.max(
+      bundle.manifest.minPlayers,
+      Math.min(3, bundle.manifest.maxPlayers),
+    ),
+);
 if (
   !Number.isInteger(players) ||
   players < bundle.manifest.minPlayers ||
@@ -15,21 +22,38 @@ if (
 }
 const port = Number(process.env.PORT ?? 4173);
 const address = "127.0.0.1:" + port;
-let matchId,
-  frame,
-  revision = 0;
+let table,
+  revision = 0,
+  windowStart;
+const seatSteps = new Map();
 function reset() {
-  matchId = randomUUID();
-  frame = reduce({
+  const matchId = randomUUID();
+  table = createTableTest(reduce, {
     matchId,
-    revision: 0,
     players,
-    event: { type: "start" },
-    state: null,
+    now: Date.now(),
+    seed: randomUUID(),
   });
+  windowStart = ++revision;
+  seatSteps.clear();
+}
+function advance(previousWindow, seat) {
   revision++;
+  const nextWindow = table.frame().responseWindow;
+  if (nextWindow !== previousWindow) {
+    seatSteps.clear();
+    windowStart = revision;
+  } else if (nextWindow && seat !== undefined) seatSteps.set(seat, revision);
+}
+function tick() {
+  const frame = table.frame(),
+    now = Date.now();
+  table.tick(now);
+  if (!frame.winners && frame.deadline !== undefined && now >= frame.deadline)
+    advance(frame.responseWindow);
 }
 function snapshot() {
+  const frame = table.frame();
   return {
     title: bundle.manifest.name,
     players,
@@ -37,6 +61,8 @@ function snapshot() {
     publicView: frame.publicView,
     seats: frame.seats,
     winners: frame.winners,
+    deadline: frame.deadline,
+    serverTime: Date.now(),
   };
 }
 reset();
@@ -82,28 +108,34 @@ const server = createServer(async (req, res) => {
           return send(413, "text/plain", "操作过大");
       }
       const action = JSON.parse(body);
+      tick();
+      const frame = table.frame();
+      const earliest = frame.responseWindow
+        ? Math.max(windowStart, seatSteps.get(action.seat) ?? 0)
+        : revision;
       if (
         frame.winners ||
-        action.revision !== revision ||
-        !Number.isInteger(action.seat) ||
-        action.seat < 0 ||
-        action.seat >= players
+        !Number.isInteger(action.revision) ||
+        action.revision < earliest ||
+        action.revision > revision
       )
         throw Error("此操作已失效");
-      frame = reduce({
-        matchId,
-        revision,
-        players,
-        state: structuredClone(frame.state),
-        event: { type: "action", seat: action.seat, action: action.action },
-      });
-      revision++;
+      table.act(action.seat, action.action);
+      advance(frame.responseWindow, action.seat);
     }
     send(200, "application/json", JSON.stringify(snapshot()));
   } catch (err) {
     send(409, "text/plain", err.message);
   }
 });
+const clock = setInterval(() => {
+  try {
+    tick();
+  } catch (error) {
+    console.error("规则超时处理失败", error.message);
+  }
+}, 500);
+server.on("close", () => clearInterval(clock));
 server.listen(port, "127.0.0.1", () =>
   console.log("本地对局预览 http://" + address),
 );

@@ -1,29 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadRules } from "../preview/rules.mjs";
-
-test("两名玩家依次取子，最后取子者获胜", async () => {
-  const { reduce } = await loadRules();
-  let revision = 0;
-  let frame;
-  function apply(event) {
-    frame = reduce({
-      players: 2,
-      matchId: "example",
-      revision,
-      state: frame?.state ?? null,
-      event,
-    });
-    revision++;
-  }
-  function move(seat, action) {
-    apply({ type: "action", seat, action });
-  }
-  apply({ type: "start" });
-  assert.equal(frame.publicView.left, 15);
-  assert.throws(() => move(1, 1));
-  assert.throws(() => move(0, 4));
-  for (const seat of [0, 1, 0, 1, 0]) move(seat, 3);
-  assert.equal(frame.publicView.left, 0);
-  assert.deepEqual(Array.from(frame.winners), [0]);
+import { createTableTest } from "@pomiapp/game-sdk/testing";
+const { reduce: rules } = await loadRules();
+test("三人私有报价、重复提交、断线超时与最终排名", () => {
+  const game = createTableTest(rules, { players: 3, seed: "three-seats" });
+  assert.deepEqual(game.view(null).hand, []);
+  const hand = game.view(0).hand;
+  assert.equal(new Set(hand).size, 4);
+  game.act(0, hand[0]);
+  assert.throws(() => game.act(0, hand[1]));
+  assert.deepEqual(game.view(1).revealed, []);
+  game.setPresent(2, false);
+  const preserved = game.view(2).hand;
+  game.tick(35000);
+  assert.equal(game.view(null).revealed[2], Math.min(...preserved));
+  game.setPresent(2, true);
+  for (let i = 0; i < 5; i++) game.tick(game.frame().deadline);
+  const { winners, publicView } = game.frame();
+  const best = Math.max(...publicView.scores);
+  const expected = publicView.scores.flatMap((v, i) => (v === best ? [i] : []));
+  assert.deepEqual(winners, expected.length === 3 ? [] : expected);
+  assert.equal(publicView.phase, "finished");
 });

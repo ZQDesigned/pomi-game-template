@@ -86,6 +86,12 @@
           type: "pomi.view",
           revision: state.revision,
           seat,
+          deadline: state.deadline,
+          serverTime: state.serverTime,
+          players: Array.from(
+            { length: state.players },
+            (_, i) => "玩家 " + (i + 1),
+          ),
           view:
             seat === null || !state.seats
               ? state.publicView
@@ -111,17 +117,22 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        if (!res.ok) throw Error(await res.text());
+        if (!res.ok) {
+          status.textContent = await res.text();
+          return res.status === 409 ? "rejected" : "unconfirmed";
+        }
         const next = await res.json();
-        if (next.revision >= state.revision) {
+        if (next.revision > state.revision) {
           state = next;
           render();
         }
+        return "accepted";
       } catch (e) {
         status.textContent = e.message;
+        return "unconfirmed";
       }
     }
-    window.addEventListener("message", (e) => {
+    window.addEventListener("message", async (e) => {
       const target = frames.find(
         ({ frame }) => frame.contentWindow === e.source,
       );
@@ -130,17 +141,21 @@
         target.ready = true;
         update(target.frame, target.seat);
       }
-      if (
-        e.data?.type === "pomi.action" &&
-        target.seat !== null &&
-        !state.winners &&
-        e.data.revision === state.revision
-      )
-        void send("/action", {
-          revision: e.data.revision,
-          seat: target.seat,
-          action: e.data.action,
-        });
+      if (e.data?.type === "pomi.action") {
+        const result =
+          target.seat === null || state.winners
+            ? "rejected"
+            : await send("/action", {
+                revision: e.data.revision,
+                seat: target.seat,
+                action: e.data.action,
+              });
+        if (typeof e.data.id === "string")
+          target.frame.contentWindow.postMessage(
+            { type: "pomi.receipt", id: e.data.id, result },
+            "*",
+          );
+      }
     });
     for (let i = 0; i <= state.players; i++) {
       const seat = i < state.players ? i : null;
@@ -157,5 +172,20 @@
     }
     document.querySelector("#reset").onclick = () => send("/reset", {});
     render();
+    async function refresh() {
+      try {
+        const res = await fetch("/state");
+        if (res.ok) {
+          const next = await res.json();
+          if (next.revision > state.revision) {
+            state = next;
+            render();
+          }
+        }
+      } finally {
+        setTimeout(refresh, 500);
+      }
+    }
+    setTimeout(refresh, 500);
   </script>
 </html>
