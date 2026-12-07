@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>POMI 游戏预览</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f3e9;
+      color: #28232b;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1280px;
+      margin: auto;
+      padding: clamp(16px, 4vw, 48px);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 40px);
+    }
+    button {
+      background: #302936;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font: inherit;
+      cursor: pointer;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 16px;
+    }
+    article {
+      background: #fffaf1;
+      border: 1px solid #c8c0b5;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    h2 {
+      margin: 0;
+      padding: 10px 14px;
+      font-size: 16px;
+      border-bottom: 1px solid #c8c0b5;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      width: 100%;
+      height: 280px;
+    }
+    #status {
+      min-height: 24px;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>对局预览</h1>
+      <button id="reset">重新开局</button>
+    </header>
+    <p id="status"></p>
+    <section></section>
+  </main>
+  <script type="module">
+    const frames = [];
+    const status = document.querySelector("#status");
+    let state = await fetch("/state").then((r) => r.json());
+    document.querySelector("h1").textContent = state.title;
+    function update(frame, seat) {
+      frame.contentWindow.postMessage(
+        {
+          type: "pomi.view",
+          revision: state.revision,
+          seat,
+          view:
+            seat === null || !state.seats
+              ? state.publicView
+              : state.seats[seat],
+        },
+        "*",
+      );
+    }
+    function render() {
+      status.textContent = state.winners
+        ? state.winners.length
+          ? "胜方 · " + state.winners.map((s) => "玩家 " + (s + 1)).join("、")
+          : "平局"
+        : "对局进行中";
+      frames.forEach(({ frame, seat }) => update(frame, seat));
+    }
+    async function send(path, body) {
+      try {
+        const res = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw Error(await res.text());
+        const next = await res.json();
+        if (next.revision >= state.revision) {
+          state = next;
+          render();
+        }
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    }
+    window.addEventListener("message", (e) => {
+      const target = frames.find(
+        ({ frame }) => frame.contentWindow === e.source,
+      );
+      if (!target || e.origin !== "null") return;
+      if (e.data?.type === "pomi.ready") update(target.frame, target.seat);
+      if (
+        e.data?.type === "pomi.action" &&
+        target.seat !== null &&
+        !state.winners &&
+        e.data.revision === state.revision
+      )
+        void send("/action", {
+          revision: e.data.revision,
+          seat: target.seat,
+          action: e.data.action,
+        });
+    });
+    for (let i = 0; i <= state.players; i++) {
+      const seat = i < state.players ? i : null;
+      const card = document.createElement("article"),
+        title = document.createElement("h2"),
+        frame = document.createElement("iframe");
+      title.textContent = seat === null ? "观众" : "玩家 " + (seat + 1);
+      frame.title = title.textContent;
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.src = "/client";
+      frames.push({ frame, seat });
+      card.append(title, frame);
+      document.querySelector("section").append(card);
+    }
+    document.querySelector("#reset").onclick = () => send("/reset", {});
+    render();
+  </script>
+</html>

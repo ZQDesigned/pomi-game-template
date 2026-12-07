@@ -1,0 +1,19 @@
+{
+  "name": "my-pomi-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pomi-game build",
+    "start": "npm run build && node preview/server.mjs",
+    "test": "npm run build && node --test test/game.test.mjs",
+    "submit": "pomi-game submit"
+  },
+  "dependencies": {
+    "@pomi/game-sdk": "file:vendor/pomi-game-sdk-0.1.0.tgz"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}
