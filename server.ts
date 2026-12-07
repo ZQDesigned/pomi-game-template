@@ -1,4 +1,4 @@
-import { defineGame } from "@pomi/game-sdk";
+import { defineGame } from "@pomiapp/game-sdk";
 type Board = { left: number; turn: number };
 export default defineGame<Board, number, Board>(({ state, event }) => {
   let board = state ?? { left: 15, turn: 0 };

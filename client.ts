@@ -1,5 +1,5 @@
 import "./table.css";
-import { connectGame } from "@pomi/game-sdk";
+import { connectGame } from "@pomiapp/game-sdk";
 const game = connectGame<{ left: number; turn: number }, number>(
   (board, seat) => {
     const title = document.createElement("h2");
