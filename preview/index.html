@@ -100,7 +100,9 @@
           ? "胜方 · " + state.winners.map((s) => "玩家 " + (s + 1)).join("、")
           : "平局"
         : "对局进行中";
-      frames.forEach(({ frame, seat }) => update(frame, seat));
+      for (const target of frames) {
+        if (target.ready) update(target.frame, target.seat);
+      }
     }
     async function send(path, body) {
       try {
@@ -124,7 +126,10 @@
         ({ frame }) => frame.contentWindow === e.source,
       );
       if (!target || e.origin !== "null") return;
-      if (e.data?.type === "pomi.ready") update(target.frame, target.seat);
+      if (e.data?.type === "pomi.ready") {
+        target.ready = true;
+        update(target.frame, target.seat);
+      }
       if (
         e.data?.type === "pomi.action" &&
         target.seat !== null &&
@@ -146,7 +151,7 @@
       frame.title = title.textContent;
       frame.setAttribute("sandbox", "allow-scripts");
       frame.src = "/client";
-      frames.push({ frame, seat });
+      frames.push({ frame, seat, ready: false });
       card.append(title, frame);
       document.querySelector("section").append(card);
     }
