@@ -1,0 +1,13 @@
+{
+  "name": "circuit-rush-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pomi-game dev",
+    "build": "pomi-game build",
+    "test": "npm run build && node --test rules.check.mjs"
+  },
+  "dependencies": {
+    "@pomiapp/game-sdk": "1.0.0"
+  }
+}

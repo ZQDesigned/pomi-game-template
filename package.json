@@ -1,6 +1,6 @@
 {
   "name": "my-pomi-game",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,10 +11,11 @@
     "build": "pomi-game build",
     "start": "pomi-game dev",
     "test": "npm run build && node --test test/game.test.mjs",
-    "submit": "pomi-game submit"
+    "submit": "pomi-game submit",
+    "dev": "pomi-game dev"
   },
   "dependencies": {
-    "@pomiapp/game-sdk": "0.5.0"
+    "@pomiapp/game-sdk": "1.0.0"
   },
   "license": "SEE LICENSE IN LICENSE"
 }

@@ -4,6 +4,8 @@
 
 React 项目位于 `templates/react` 和 `templates/react-three`。进入所选目录后运行 `npm ci`、`npm run typecheck`、`npm run build` 和 `npm run dev`。这两套模板从 `client.tsx` 读取座位投影，服务端规则由同目录的 `server.ts` 定义。Three.js 示例在 WebGL 2 不可用时提供二维交互。
 
+实时玩法参考 `templates/circuit-rush`。权威规则使用 `defineRealtimeGame`，输入同步与命令回执见 SDK 的 `realtime.d.ts`，本地规则回归使用 `createRealtimeTest`。
+
 ## 从想法到第一局
 
 1. 提取人数、获胜条件、每回合允许的动作、超时和离开、私有信息与观众视角。对会改变玩法的歧义提出具体问题；其余细节用可逆的默认值，写进规则书。优先跑通从开局到结算的一局。

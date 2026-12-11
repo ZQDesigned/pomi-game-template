@@ -5,7 +5,7 @@ const sdk = new URL(".", import.meta.resolve("@pomiapp/game-sdk"));
 const files = [
   ["项目协作说明", new URL("AGENTS.md", root)],
   ["当前玩法与规则书", new URL("game.json", root)],
-  ...["index", "table", "testing", "backend", "react"].map((name) => [
+  ...["index", "table", "testing", "backend", "react", "realtime"].map((name) => [
     "@pomiapp/game-sdk" + (name === "index" ? "" : "/" + name),
     new URL(name + ".d.ts", sdk),
   ]),

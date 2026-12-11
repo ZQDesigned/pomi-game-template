@@ -1,6 +1,6 @@
 # POMI 游戏模板
 
-用 TypeScript 编写一款能在 POMI 房间里玩的游戏。示例「密封竞标」使用 SDK 0.5.0 和牌桌协议 1。2 至 6 名玩家用自己的手牌秘密报价，所有人交牌或 35 秒到时后揭晓，三轮累计分决定胜方。
+用 TypeScript 编写一款能在 POMI 房间里玩的游戏。示例「密封竞标」使用 SDK 1.0.0 和回合制对局协议 1。2 至 6 名玩家用自己的手牌秘密报价，所有人交牌或 35 秒到时后揭晓，三轮累计分决定胜方。
 
 ## 运行第一局
 
@@ -23,7 +23,11 @@
 | [templates/react](./templates/react/) | 月石拾取 | React 组件、座位投影与动作提交 |
 | [templates/react-three](./templates/react-three/) | 星礁采晶 | React、Three.js、GLB 模型、纹理加载及 WebGL 2 回退 |
 
-两套模板均为独立项目，使用 SDK 0.5.0 的多文件客户端格式。进入模板目录后运行 `npm ci` 和 `npm run dev`，即可在浏览器预览玩家和观众视角。`npm run typecheck` 检查客户端及权威规则的类型，`npm run build` 生成 `dist/release.json`。使用 Three.js 时，模型与纹理随版本一起分发。权威规则仍位于 `server.ts`。
+两套模板均为独立项目，使用 SDK 1.0.0 的多文件客户端格式。进入模板目录后运行 `npm ci` 和 `npm run dev`，即可在浏览器预览玩家和观众视角。`npm run typecheck` 检查客户端及权威规则的类型，`npm run build` 生成 `dist/release.json`。使用 Three.js 时，模型与纹理随版本一起分发。权威规则仍位于 `server.ts`。
+
+## 多人实时赛车模板
+
+[落日环岛](./templates/circuit-rush/) 支持 2 至 10 名车手。进入该目录后执行 `npm ci` 和 `npm run dev` 启动本地预览，执行 `npm test` 验证双车完赛及检查点恢复。房间内默认通过 DataChannel 同步对局。
 
 ## 让编码助手实现你的玩法
 

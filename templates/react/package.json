@@ -5,10 +5,11 @@
   "scripts": {
     "build": "pomi-game build",
     "dev": "pomi-game dev",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test rules.check.mjs"
   },
   "dependencies": {
-    "@pomiapp/game-sdk": "0.5.0",
+    "@pomiapp/game-sdk": "1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
