@@ -116,3 +116,36 @@ button {
 button:disabled {
   cursor: default;
 }
+
+main.lobby {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+main.start-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  padding: 16px;
+}
+.start-crystal {
+  width: clamp(30px, 9vh, 68px);
+  aspect-ratio: 3/4;
+  clip-path: polygon(48% 0, 100% 65%, 62% 100%, 10% 78%, 0 56%);
+  background: conic-gradient(
+    from 142deg at 45% 66%,
+    #438d88 0 29%,
+    #89d6c0 29% 59%,
+    #caf7dc 59% 84%,
+    #68af9f 84%
+  );
+}
+.start-page h1 {
+  font-size: clamp(24px, 7vh, 52px);
+}
+.start-page p {
+  margin: 0;
+  color: #c7e2dc;
+}

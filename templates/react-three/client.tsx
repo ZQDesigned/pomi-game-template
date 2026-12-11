@@ -4,8 +4,26 @@ import { useGameView, submitAction } from "@pomiapp/game-sdk/react";
 import { createReef } from "./scene";
 import "./table.css";
 
-function Board() {
-  const game = useGameView<{ left: number; turn: number; winner?: number }>();
+type ReefView = { left: number; turn: number; winner?: number };
+function Game() {
+  const game = useGameView<ReefView>();
+  if (!game) return null;
+  if (game.phase === "lobby" && game.players.length === 0) {
+    return (
+      <main className="start-page">
+        <div className="start-crystal" aria-hidden="true" />
+        <h1>星礁采晶</h1>
+        <p>轮流采集晶体，采得最后一颗的玩家获胜。</p>
+      </main>
+    );
+  }
+  return <Board game={game} />;
+}
+function Board({
+  game,
+}: {
+  game: NonNullable<ReturnType<typeof useGameView<ReefView>>>;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const update = useRef<((left: number) => void) | undefined>(undefined);
   const [count, setCount] = useState(1),
@@ -87,14 +105,16 @@ function Board() {
           ? "观战中"
           : "对手采集中";
   return (
-    <main>
-      <header>
-        <div>
-          <small>STAR REEF</small>
-          <h1>星礁采晶</h1>
-        </div>
-        <span>{turnText}</span>
-      </header>
+    <main className={game?.phase === "lobby" ? "lobby" : undefined}>
+      {game?.phase !== "lobby" && (
+        <header>
+          <div>
+            <small>STAR REEF</small>
+            <h1>星礁采晶</h1>
+          </div>
+          <span>{turnText}</span>
+        </header>
+      )}
       <section>
         <canvas
           ref={canvas}
@@ -111,24 +131,26 @@ function Board() {
           <strong>{left}</strong> 剩余晶体
         </aside>
       </section>
-      <footer>
-        <div className="picks">
-          {[1, 2, 3].map((n) => (
-            <button
-              key={n}
-              aria-pressed={amount === n}
-              disabled={!mine || n > left || pending}
-              onClick={() => setCount(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <button className="take" onClick={take} disabled={!mine || pending}>
-          {receipt || (mine ? "采集 " + amount + " 颗" : turnText)}
-        </button>
-      </footer>
+      {game?.phase !== "lobby" && (
+        <footer>
+          <div className="picks">
+            {[1, 2, 3].map((n) => (
+              <button
+                key={n}
+                aria-pressed={amount === n}
+                disabled={!mine || n > left || pending}
+                onClick={() => setCount(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <button className="take" onClick={take} disabled={!mine || pending}>
+            {receipt || (mine ? "采集 " + amount + " 颗" : turnText)}
+          </button>
+        </footer>
+      )}
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<Board />);
+createRoot(document.getElementById("root")!).render(<Game />);

@@ -9,7 +9,7 @@ const game = connectGame<View, number>((view, seat, table) => {
       ? "竞标结束"
       : "第 " +
         view.round +
-        " 轮 · " +
+        " 轮　" +
         (view.phase === "bid" ? "秘密报价" : "报价揭晓");
   const scores = document.createElement("p");
   scores.textContent = view.scores

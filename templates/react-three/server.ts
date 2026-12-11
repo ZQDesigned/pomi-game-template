@@ -1,25 +1,23 @@
-import { defineGame } from "@pomiapp/game-sdk";
+import { defineTable } from "@pomiapp/game-sdk/table";
 type Board = { left: number; turn: number; winner?: number };
-export default defineGame<Board, number, Board>(({ state, event, players }) => {
-  let board = state ?? { left: 15, turn: 0 };
-  if (event.type === "action") {
-    const count = event.action;
+export default defineTable<Board, number, Board>({
+  setup: () => ({ left: 15, turn: 0 }),
+  move(board, seat, count, ctx) {
     if (
-      event.seat !== board.turn ||
       !Number.isInteger(count) ||
       count < 1 ||
       count > Math.min(3, board.left)
     )
       throw Error("非法取子");
-    board = {
+    return {
       left: board.left - count,
-      turn: (event.seat + 1) % players,
-      ...(board.left === count ? { winner: event.seat } : {}),
+      turn: (seat + 1) % ctx.players,
+      ...(count === board.left ? { winner: seat } : {}),
     };
-  }
-  return {
-    state: board,
-    publicView: board,
-    ...(board.left === 0 ? { winners: [board.winner!] } : {}),
-  };
+  },
+  status: (board) =>
+    board.winner === undefined
+      ? { actors: [board.turn] }
+      : { winners: [board.winner] },
+  view: (board) => board,
 });

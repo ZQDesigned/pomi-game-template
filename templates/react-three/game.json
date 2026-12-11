@@ -1,5 +1,7 @@
 {
   "protocol": 1,
+  "platforms": ["pc", "mobile"],
+  "mobileOrientation": "landscape",
   "id": "star-reef",
   "version": "1.0.0",
   "name": "星礁采晶",

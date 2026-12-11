@@ -8,29 +8,33 @@ function Board() {
   return (
     <main>
       <h1>月石拾取</h1>
-      <p>
-        {!left
-          ? "本局结束"
-          : game.seat === turn
-            ? "轮到你取石"
-            : "等待对手取石"}
-      </p>
+      {game.phase !== "lobby" && (
+        <p>
+          {!left
+            ? "本局结束"
+            : game.seat === turn
+              ? "轮到你取石"
+              : "等待对手取石"}
+        </p>
+      )}
       <section aria-label="剩余月石">
         {Array.from({ length: left }, (_, i) => (
           <i key={i} />
         ))}
       </section>
-      <footer>
-        {[1, 2, 3].map((n) => (
-          <button
-            key={n}
-            disabled={left < n || game.seat !== turn}
-            onClick={() => submitAction(n)}
-          >
-            取 {n} 颗
-          </button>
-        ))}
-      </footer>
+      {game.phase !== "lobby" && (
+        <footer>
+          {[1, 2, 3].map((n) => (
+            <button
+              key={n}
+              disabled={left < n || game.seat !== turn}
+              onClick={() => submitAction(n)}
+            >
+              取 {n} 颗
+            </button>
+          ))}
+        </footer>
+      )}
     </main>
   );
 }

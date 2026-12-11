@@ -1,5 +1,5 @@
 {
-  "protocol": 2,
+  "protocol": 1,
   "id": "sealed-bids",
   "version": "1.0.0",
   "name": "密封竞标",
